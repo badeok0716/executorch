@@ -77,6 +77,19 @@ runtime.python_library(
 )
 
 runtime.python_library(
+    name = "mixed_quant_spec",
+    srcs = [
+        "mixed_quant_spec.py",
+    ],
+    deps = [
+        ":static_llm_quant_recipe",
+        "//caffe2:torch",
+        "//executorch/backends/qualcomm/quantizer:quantizer",
+        "//pytorch/ao:torchao",
+    ],
+)
+
+runtime.python_library(
     name = "tokenizer",
     srcs = [
         "tokenizer.py",
@@ -130,6 +143,7 @@ runtime.python_library(
         ":decoder_constants",
         ":decoder_utils",
         ":encoder",
+        ":mixed_quant_spec",
         ":masking_utils",
         ":static_llm_quant_recipe",
         ":wrappers",

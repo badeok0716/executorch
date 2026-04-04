@@ -46,6 +46,9 @@ from executorch.examples.qualcomm.oss_scripts.llama.decoder_runtime_evaluator im
     SqnrEval,
     TaskEval,
 )
+from executorch.examples.qualcomm.oss_scripts.llama.mixed_quant_spec import (
+    clone_model_config_with_quant_spec,
+)
 
 from executorch.examples.qualcomm.oss_scripts.llama.tokenizer import TokenizerWrapper
 from executorch.examples.qualcomm.oss_scripts.llama.wrappers import (
@@ -380,6 +383,14 @@ def _build_parser():
     )
 
     parser.add_argument(
+        "--quant-spec",
+        dest="quant_spec",
+        default=None,
+        type=str,
+        help="Optional JSON file that overrides the model quantization recipe with layer-wise mixed-precision rules.",
+    )
+
+    parser.add_argument(
         "--system_prompt",
         help="For Llama3/Granite. Tells the model what kind of assistant it should be. For example, You are a helpful AI assistant for travel tips and recommendations. Default is None",
         default="",
@@ -529,6 +540,11 @@ def export_llama(args) -> None:
         args.decoder_model in SUPPORTED_LLM_MODELS
     ), f"Unknown decoder_model: {args.decoder_model}."
     decoder_model_config = SUPPORTED_LLM_MODELS[args.decoder_model]
+    if args.quant_spec:
+        decoder_model_config = clone_model_config_with_quant_spec(
+            decoder_model_config, args.quant_spec
+        )
+        logging.info("Using quant spec: %s", args.quant_spec)
     logging.info(f"*** {args.decoder_model} ***\n%s", str(decoder_model_config))
 
     if args.max_context_len is None:
