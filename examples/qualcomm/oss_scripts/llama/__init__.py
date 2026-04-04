@@ -71,9 +71,16 @@ from executorch.examples.qualcomm.oss_scripts.llama.static_llm_quant_recipe impo
     LlamaStories110MQuantRecipe,
     LlamaStories260KQuantRecipe,
     Phi4MiniQuantRecipe,
+    PureW4A16QuantRecipe,
+    PureW4A16PG64QuantRecipe,
+    PureW4A8QuantRecipe,
+    PureW4A8PG64QuantRecipe,
+    PureW8A8QuantRecipe,
     Qwen2_5_0_5BQuantRecipe,
     Qwen2_5_1_5BQuantRecipe,
     Qwen3_0_6BQuantRecipe,
+    Qwen3_1_7BPureW4A16QuantRecipe,
+    Qwen3_1_7BPureW4A8QuantRecipe,
     Qwen3_1_7BQuantRecipe,
     Smollm2QuantRecipe,
     Smollm3QuantRecipe,
@@ -265,6 +272,92 @@ class Llama3_2_3B_Instruct(LLMModelConfig):
     r2 = False
     r3 = False
     quant_recipe = Llama3_3BQuantRecipe
+
+
+@register_llm_model("llama3_1-8b_instruct_pure_w4a16")
+@dataclass(init=False, frozen=True)
+class Llama3_1_8B_Instruct_Pure_W4A16(LLMModelConfig):
+    repo_id = None
+    params_path = None
+    convert_weights = None
+    transform_weight = True
+    # Llama 3.1 uses the same tokenizer_model path style as Llama 3.2 here.
+    instruct_model = False
+    num_sharding = 8
+    masked_softmax = False
+    seq_mse_candidates = 0
+    r1 = False
+    r2 = False
+    r3 = False
+    quant_recipe = PureW4A16QuantRecipe
+
+
+@register_llm_model("llama3_1-8b_instruct_pure_w4a8")
+@dataclass(init=False, frozen=True)
+class Llama3_1_8B_Instruct_Pure_W4A8(LLMModelConfig):
+    repo_id = None
+    params_path = None
+    convert_weights = None
+    transform_weight = True
+    instruct_model = False
+    num_sharding = 8
+    masked_softmax = False
+    seq_mse_candidates = 0
+    r1 = False
+    r2 = False
+    r3 = False
+    quant_recipe = PureW4A8QuantRecipe
+
+
+@register_llm_model("llama3_1-8b_instruct_pure_w8a8")
+@dataclass(init=False, frozen=True)
+class Llama3_1_8B_Instruct_Pure_W8A8(LLMModelConfig):
+    repo_id = None
+    params_path = None
+    convert_weights = None
+    transform_weight = True
+    instruct_model = False
+    num_sharding = 8
+    masked_softmax = False
+    seq_mse_candidates = 0
+    r1 = False
+    r2 = False
+    r3 = False
+    quant_recipe = PureW8A8QuantRecipe
+
+
+@register_llm_model("llama3_1-8b_instruct_pure_w4a16_pg64")
+@dataclass(init=False, frozen=True)
+class Llama3_1_8B_Instruct_Pure_W4A16_PG64(LLMModelConfig):
+    repo_id = None
+    params_path = None
+    convert_weights = None
+    transform_weight = True
+    instruct_model = False
+    num_sharding = 8
+    masked_softmax = False
+    seq_mse_candidates = 0
+    r1 = False
+    r2 = False
+    r3 = False
+    quant_recipe = PureW4A16PG64QuantRecipe
+
+
+@register_llm_model("llama3_1-8b_instruct_pure_w4a8_pg64")
+@dataclass(init=False, frozen=True)
+class Llama3_1_8B_Instruct_Pure_W4A8_PG64(LLMModelConfig):
+    repo_id = None
+    params_path = None
+    convert_weights = None
+    transform_weight = True
+    instruct_model = False
+    num_sharding = 8
+    masked_softmax = False
+    seq_mse_candidates = 0
+    r1 = False
+    r2 = False
+    r3 = False
+    quant_recipe = PureW4A8PG64QuantRecipe
 
 
 @register_llm_model("codegen2_1b")
@@ -477,6 +570,186 @@ class Qwen3_1_7B(LLMModelConfig):
     r2 = False
     r3 = True
     quant_recipe = Qwen3_1_7BQuantRecipe
+
+
+@register_llm_model("qwen3-1_7b_pure_w4a16")
+@dataclass(init=False, frozen=True)
+class Qwen3_1_7B_Pure_W4A16(LLMModelConfig):
+    repo_id: str = "Qwen/Qwen3-1.7B"
+    params_path: str = os.path.join(
+        BASE_DIR, "../../../models/qwen3/config/1_7b_config.json"
+    )
+    convert_weights = convert_qwen3_weights
+    transform_weight = False
+    instruct_model = True
+    num_sharding = 1
+    masked_softmax = True
+    seq_mse_candidates = 0
+    r1 = False
+    r2 = False
+    r3 = False
+    quant_recipe = Qwen3_1_7BPureW4A16QuantRecipe
+
+
+@register_llm_model("qwen3-1_7b_pure_w4a8")
+@dataclass(init=False, frozen=True)
+class Qwen3_1_7B_Pure_W4A8(LLMModelConfig):
+    repo_id: str = "Qwen/Qwen3-1.7B"
+    params_path: str = os.path.join(
+        BASE_DIR, "../../../models/qwen3/config/1_7b_config.json"
+    )
+    convert_weights = convert_qwen3_weights
+    transform_weight = False
+    instruct_model = True
+    num_sharding = 1
+    masked_softmax = True
+    seq_mse_candidates = 0
+    r1 = False
+    r2 = False
+    r3 = False
+    quant_recipe = Qwen3_1_7BPureW4A8QuantRecipe
+
+
+@register_llm_model("qwen3-1_7b_pure_w8a8")
+@dataclass(init=False, frozen=True)
+class Qwen3_1_7B_Pure_W8A8(LLMModelConfig):
+    repo_id: str = "Qwen/Qwen3-1.7B"
+    params_path: str = os.path.join(
+        BASE_DIR, "../../../models/qwen3/config/1_7b_config.json"
+    )
+    convert_weights = convert_qwen3_weights
+    transform_weight = False
+    instruct_model = True
+    num_sharding = 1
+    masked_softmax = True
+    seq_mse_candidates = 0
+    r1 = False
+    r2 = False
+    r3 = False
+    quant_recipe = PureW8A8QuantRecipe
+
+
+@register_llm_model("qwen3-1_7b_pure_w4a16_pg64")
+@dataclass(init=False, frozen=True)
+class Qwen3_1_7B_Pure_W4A16_PG64(LLMModelConfig):
+    repo_id: str = "Qwen/Qwen3-1.7B"
+    params_path: str = os.path.join(
+        BASE_DIR, "../../../models/qwen3/config/1_7b_config.json"
+    )
+    convert_weights = convert_qwen3_weights
+    transform_weight = False
+    instruct_model = True
+    num_sharding = 1
+    masked_softmax = True
+    seq_mse_candidates = 0
+    r1 = False
+    r2 = False
+    r3 = False
+    quant_recipe = PureW4A16PG64QuantRecipe
+
+
+@register_llm_model("qwen3-1_7b_pure_w4a8_pg64")
+@dataclass(init=False, frozen=True)
+class Qwen3_1_7B_Pure_W4A8_PG64(LLMModelConfig):
+    repo_id: str = "Qwen/Qwen3-1.7B"
+    params_path: str = os.path.join(
+        BASE_DIR, "../../../models/qwen3/config/1_7b_config.json"
+    )
+    convert_weights = convert_qwen3_weights
+    transform_weight = False
+    instruct_model = True
+    num_sharding = 1
+    masked_softmax = True
+    seq_mse_candidates = 0
+    r1 = False
+    r2 = False
+    r3 = False
+    quant_recipe = PureW4A8PG64QuantRecipe
+
+
+@register_llm_model("qwen3-8b_pure_w4a16")
+@dataclass(init=False, frozen=True)
+class Qwen3_8B_Pure_W4A16(LLMModelConfig):
+    repo_id: str = "Qwen/Qwen3-8B"
+    params_path = None
+    convert_weights = convert_qwen3_weights
+    transform_weight = False
+    instruct_model = True
+    num_sharding = 8
+    masked_softmax = True
+    seq_mse_candidates = 0
+    r1 = False
+    r2 = False
+    r3 = False
+    quant_recipe = PureW4A16QuantRecipe
+
+
+@register_llm_model("qwen3-8b_pure_w4a8")
+@dataclass(init=False, frozen=True)
+class Qwen3_8B_Pure_W4A8(LLMModelConfig):
+    repo_id: str = "Qwen/Qwen3-8B"
+    params_path = None
+    convert_weights = convert_qwen3_weights
+    transform_weight = False
+    instruct_model = True
+    num_sharding = 8
+    masked_softmax = True
+    seq_mse_candidates = 0
+    r1 = False
+    r2 = False
+    r3 = False
+    quant_recipe = PureW4A8QuantRecipe
+
+
+@register_llm_model("qwen3-8b_pure_w8a8")
+@dataclass(init=False, frozen=True)
+class Qwen3_8B_Pure_W8A8(LLMModelConfig):
+    repo_id: str = "Qwen/Qwen3-8B"
+    params_path = None
+    convert_weights = convert_qwen3_weights
+    transform_weight = False
+    instruct_model = True
+    num_sharding = 8
+    masked_softmax = True
+    seq_mse_candidates = 0
+    r1 = False
+    r2 = False
+    r3 = False
+    quant_recipe = PureW8A8QuantRecipe
+
+
+@register_llm_model("qwen3-8b_pure_w4a16_pg64")
+@dataclass(init=False, frozen=True)
+class Qwen3_8B_Pure_W4A16_PG64(LLMModelConfig):
+    repo_id: str = "Qwen/Qwen3-8B"
+    params_path = None
+    convert_weights = convert_qwen3_weights
+    transform_weight = False
+    instruct_model = True
+    num_sharding = 8
+    masked_softmax = True
+    seq_mse_candidates = 0
+    r1 = False
+    r2 = False
+    r3 = False
+    quant_recipe = PureW4A16PG64QuantRecipe
+
+
+@register_llm_model("qwen3-8b_pure_w4a8_pg64")
+@dataclass(init=False, frozen=True)
+class Qwen3_8B_Pure_W4A8_PG64(LLMModelConfig):
+    repo_id: str = "Qwen/Qwen3-8B"
+    params_path = None
+    convert_weights = convert_qwen3_weights
+    transform_weight = False
+    instruct_model = True
+    num_sharding = 8
+    masked_softmax = True
+    seq_mse_candidates = 0
+    r1 = False
+    r2 = False
+    r3 = False
+    quant_recipe = PureW4A8PG64QuantRecipe
 
 
 @register_llm_model("smollm2_135m")

@@ -15,6 +15,48 @@ from executorch.backends.qualcomm.quantizer.quant_recipe import (
 from executorch.backends.qualcomm.quantizer.quantizer import QuantDtype
 from torchao.quantization.pt2e import MinMaxObserver
 
+PURE_PG64_BLOCK_SIZE = (1, 64, 1, 1)
+PURE_WEIGHT_TARGETS = {
+    torch.ops.aten.conv2d.default,
+}
+
+
+def _build_pure_pc_recipe(quant_dtype: QuantDtype, verbose: bool = False) -> QuantRecipe:
+    return QuantRecipe(
+        quant_dtype,
+        False,
+        act_observer=MinMaxObserver,
+        granularity=QuantGranularity.PER_TENSOR,
+        verbose=verbose,
+    ).add_node_target(
+        PURE_WEIGHT_TARGETS,
+        quant_dtype,
+        False,
+        act_observer=MinMaxObserver,
+        granularity=QuantGranularity.PER_CHANNEL,
+    )
+
+
+def _build_pure_pg64_recipe(
+    default_quant_dtype: QuantDtype,
+    target_quant_dtype: QuantDtype,
+    verbose: bool = False,
+) -> QuantRecipe:
+    return QuantRecipe(
+        default_quant_dtype,
+        False,
+        act_observer=MinMaxObserver,
+        granularity=QuantGranularity.PER_TENSOR,
+        verbose=verbose,
+    ).add_node_target(
+        PURE_WEIGHT_TARGETS,
+        target_quant_dtype,
+        False,
+        act_observer=MinMaxObserver,
+        granularity=QuantGranularity.PER_BLOCK,
+        extra_kwargs={"block_size": PURE_PG64_BLOCK_SIZE},
+    )
+
 
 class StaticLLMQuantRecipe:
     """
@@ -33,7 +75,7 @@ class StaticLLMQuantRecipe:
         if self.default_quant_dtype is None:
             return 32
         elif (
-            self.default_quant_dtype == QuantDtype.use_8a8w
+            self.default_quant_dtype in (QuantDtype.use_8a8w, QuantDtype.use_8a4w)
             or annotate_kv_8bit in self.recipe.custom_quant_annotations
         ):
             return 8
@@ -602,6 +644,83 @@ class Qwen3_1_7BQuantRecipe(StaticLLMQuantRecipe):
             )
         )
         self.recipe.custom_quant_annotations.append(annotate_kv_8bit)
+
+
+class Qwen3_1_7BPureW4A16QuantRecipe(StaticLLMQuantRecipe):
+    default_quant_dtype = QuantDtype.use_16a4w
+
+    def __init__(self, verbose: bool = False):
+        super().__init__()
+
+        self.recipe = _build_pure_pc_recipe(self.default_quant_dtype, verbose)
+
+
+class Qwen3_1_7BPureW4A8QuantRecipe(StaticLLMQuantRecipe):
+    default_quant_dtype = QuantDtype.use_8a4w
+
+    def __init__(self, verbose: bool = False):
+        super().__init__()
+
+        self.recipe = _build_pure_pc_recipe(self.default_quant_dtype, verbose)
+
+
+class PureW4A16QuantRecipe(StaticLLMQuantRecipe):
+    default_quant_dtype = QuantDtype.use_16a4w
+
+    def __init__(self, verbose: bool = False):
+        super().__init__()
+
+        self.recipe = _build_pure_pc_recipe(self.default_quant_dtype, verbose)
+
+
+class PureW4A8QuantRecipe(StaticLLMQuantRecipe):
+    default_quant_dtype = QuantDtype.use_8a4w
+
+    def __init__(self, verbose: bool = False):
+        super().__init__()
+
+        self.recipe = _build_pure_pc_recipe(self.default_quant_dtype, verbose)
+
+
+class PureW4A16PG64QuantRecipe(StaticLLMQuantRecipe):
+    default_quant_dtype = QuantDtype.use_16a4w_block
+
+    def __init__(self, verbose: bool = False):
+        super().__init__()
+
+        self.recipe = _build_pure_pg64_recipe(
+            self.default_quant_dtype,
+            QuantDtype.use_16a4w_block,
+            verbose,
+        )
+
+
+class PureW4A8PG64QuantRecipe(StaticLLMQuantRecipe):
+    default_quant_dtype = QuantDtype.use_8a4w
+
+    def __init__(self, verbose: bool = False):
+        super().__init__()
+
+        self.recipe = _build_pure_pg64_recipe(
+            self.default_quant_dtype,
+            QuantDtype.use_8a4w,
+            verbose,
+        )
+
+
+class PureW8A8QuantRecipe(StaticLLMQuantRecipe):
+    default_quant_dtype = QuantDtype.use_8a8w
+
+    def __init__(self, verbose: bool = False):
+        super().__init__()
+
+        self.recipe = QuantRecipe(
+            self.default_quant_dtype,
+            False,
+            act_observer=MinMaxObserver,
+            granularity=QuantGranularity.PER_TENSOR,
+            verbose=verbose,
+        )
 
 
 class Smollm2QuantRecipe(StaticLLMQuantRecipe):

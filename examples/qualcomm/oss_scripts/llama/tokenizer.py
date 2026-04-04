@@ -7,6 +7,7 @@
 import argparse
 import json
 import logging
+from pathlib import Path
 from typing import Callable
 
 from executorch.examples.qualcomm.oss_scripts.llama import LLMModelConfig
@@ -101,6 +102,33 @@ class TokenizerWrapper:
 
         return runtime_tokenizer_path, tokenizer, chat_template
 
+    def _from_hf_local(self, tokenizer_model):
+        tokenizer_path = Path(tokenizer_model)
+        tokenizer_dir = tokenizer_path.parent if tokenizer_path.is_file() else tokenizer_path
+        tokenizer = AutoTokenizer.from_pretrained(str(tokenizer_dir))
+        chat_template = (
+            tokenizer.apply_chat_template
+            if hasattr(tokenizer, "apply_chat_template") and self.apply_chat_template
+            else None
+        )
+
+        runtime_tokenizer_path = str(
+            tokenizer_path
+            if tokenizer_path.is_file()
+            else tokenizer_dir / "tokenizer.json"
+        )
+        tokenizer_config = tokenizer_dir / "tokenizer_config.json"
+
+        if tokenizer_config.is_file():
+            tokenizer = get_tokenizer(runtime_tokenizer_path, str(tokenizer_config))
+        else:
+            tokenizer_artifacts = tokenizer.save_pretrained(self.artifact)
+            tokenizer_config = tokenizer_artifacts[0]
+            runtime_tokenizer_path = tokenizer_artifacts[-1]
+            tokenizer = get_tokenizer(runtime_tokenizer_path, tokenizer_config)
+
+        return runtime_tokenizer_path, tokenizer, chat_template
+
     def get_runtime_tokenizer(self, tokenizer_model, tokenizer_bin):
         tokenizer = None
         runtime_tokenizer_path = ""
@@ -109,8 +137,12 @@ class TokenizerWrapper:
             runtime_tokenizer_path, tokenizer = self._from_tokenizer_model_and_bin(
                 tokenizer_model, tokenizer_bin
             )
-        elif "llama3_2" in self.decoder_model:
+        elif "llama3_2" in self.decoder_model or "llama3_1" in self.decoder_model:
             runtime_tokenizer_path, tokenizer = self._from_tokenizer_model(
+                tokenizer_model
+            )
+        elif tokenizer_model is not None:
+            runtime_tokenizer_path, tokenizer, chat_template = self._from_hf_local(
                 tokenizer_model
             )
         else:

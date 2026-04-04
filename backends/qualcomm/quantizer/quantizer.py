@@ -135,7 +135,11 @@ QUANT_CONFIG_DICT = {
             act_dtype=torch.uint8,
             weight_dtype=torch.int4,
         ),
-        None,
+        partial(
+            get_ptq_per_block_quant_config,
+            act_dtype=torch.uint8,
+            weight_dtype=torch.int4,
+        ),
     ),
     # QAT,
     (QuantDtype.use_16a4w, True): (
